@@ -59,7 +59,8 @@ class QueryRouterModel(RouterModel):
 
         n_layers = q_logits.shape[-1]
         probs = torch.softmax(q_logits.float(), dim=-1)
-        gumbel = -torch.log(-torch.log(torch.rand_like(probs).clamp(min=1e-9)).clamp(min=1e-9))
+        uniform = torch.rand_like(probs).clamp(min=1e-9, max=1 - 1e-7)
+        gumbel = -torch.log(-torch.log(uniform))
         choice = (probs.clamp(min=1e-9).log() + gumbel).argmax(dim=-1)
         rows = torch.arange(choice.shape[0], device=choice.device)
         q_chosen = q_vec[rows, choice]
