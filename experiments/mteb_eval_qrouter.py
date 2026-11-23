@@ -38,6 +38,10 @@ class QueryRouterEncoder(RouterEncoder):
         saved = torch.load(os.path.join(trained_checkpoint_path, "router.pt"), map_location="cpu")
         router_layer = saved["router_layer"]
         print(f"Router reads layer {router_layer}")
+        if "selection_bias" in saved:
+            with torch.no_grad():
+                self.encode_module.router.bias.add_(saved["selection_bias"].to(self.encode_module.router.bias))
+            print(f"Selection bias {saved['selection_bias'].tolist()} added to the router logits")
         module = QueryRouterEncodeModule(self.encode_module, router_layer).to(self.device).eval()
         self.encode_module = module
         self.replicas = None

@@ -104,27 +104,5 @@ which pip
 #
 #
 
-pip list > pkq_configs/remote/remote_tmps/berzeliushopper/packages.txt && exit
-# pip install -e .
-# pip install torch --force-reinstall --index-url https://download.pytorch.org/whl/cu128
-# pip install ninja
-# pip install datasets==3.6.0
-# pip install seqeval
-# pip install jupyterlab
-# pip install sentence_transformers
-# pip install sentencepiece
-# pip install protobuf
-#
-# pip install peft==0.12.0
-#
-# pip install mteb
-# pip install ir_datasets
-# pip install -q huggingface_hub
-# pip install ijson
-#
-# pip install --force-reinstall transformers==4.44.2
-#
-#
-
 pip list > pkq_configs/remote/remote_tmps/berzeliusampere/packages.txt && exit
-sbatch --signal=B:USR1@120 --time=3-00:00:00 --nodes=1 --output=pkq_configs/logs_20261116_115618/job-%j.out --error=pkq_configs/logs_20261116_115618/job-%j.out --nodelist=node[061-064,065,066-093] --gpus=1 --cpus-per-task=8 --mem=24G  -A berzelius-2026-243 --partition=berzelius pkq_configs/remote/remote_tmps/berzeliusampere/slurm.sh
+sbatch --signal=B:USR1@120 --time=3-00:00:00 --nodes=1 --output=pkq_configs/logs_20261121_213259/job-%j.out --error=pkq_configs/logs_20261121_213259/job-%j.out --nodelist=node[061-064,065,066-093] --gpus=1 --cpus-per-task=8 --mem=24G  -A berzelius-2026-243 --partition=berzelius pkq_configs/remote/remote_tmps/berzeliusampere/slurm.sh

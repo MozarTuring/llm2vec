@@ -3,9 +3,9 @@ PKQ_SERVER_NAME=berzeliushopper
 PKQ_SERVER_NAME=arrhenius
 PKQ_SERVER_NAME=berzeliusampere
 # PKQ_SERVER_NAME=greatrawr
-PKQ_GPU_NUM=4
+PKQ_GPU_NUM=1
 PKQ_NODES_NUM=1
-PKQ_RUN_TIME="1-00:00:00"
+PKQ_RUN_TIME="3-00:00:00"
 PKQ_SLURM_FILE=slurm.sh
 PKQ_build_flashattn=
 PKQ_NOTEBOOK=
@@ -193,5 +193,7 @@ CUDA_VISIBLE_DEVICES=1
 
 # PKQ_RUN_COMMAND="python experiments/mteb_eval_layerwise.py --trained_checkpoint_path ${PKQ_DATA_DIR}/backup/20261013_195353/output/toplayers/Meta-Llama-3.1-8B-msmarco-mntp-L16-from13/checkpoint-3930 --task_name SciFact NFCorpus ArguAna SCIDOCS --query_top_k 80 --doc_top_k 800"
 
-PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_qrouter_finetune.py --config train_configs/qrouter/MetaLlama3.1-mntp-qrouter-L16_26.json --hard_negatives_file ${PKQ_DATA_DIR}/reranker_parts/"
+# PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_qrouter_finetune.py --config train_configs/qrouter/MetaLlama3.1-mntp-qrouter-L16_26.json --hard_negatives_file ${PKQ_DATA_DIR}/reranker_parts/"
+
+PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_qrouter_bias_finetune.py --config train_configs/qrouter_bias/MetaLlama3.1-mntp-qrouter-bias-L16_26.json --hard_negatives_file ${PKQ_DATA_DIR}/reranker_parts/"
 

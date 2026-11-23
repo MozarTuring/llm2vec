@@ -106,4 +106,4 @@ which pip
 #
 
 pip list > pkq_configs/remote/remote_tmps/arrhenius/packages.txt && exit
-sbatch --signal=B:USR1@120 --time=3-00:00:00 --nodes=1 --output=pkq_configs/logs_20261116_115616/job-%j.out --error=pkq_configs/logs_20261116_115616/job-%j.out  --gres=gpu:1 --cpus-per-task=8 --mem=80G  -A naiss2026-3-658-gpu --partition=gpu pkq_configs/remote/remote_tmps/arrhenius/slurm.sh
+sbatch --signal=B:USR1@120 --time=3-00:00:00 --nodes=1 --output=pkq_configs/logs_20261121_213257/job-%j.out --error=pkq_configs/logs_20261121_213257/job-%j.out  --gres=gpu:1 --cpus-per-task=8 --mem=80G  -A naiss2026-3-658-gpu --partition=gpu pkq_configs/remote/remote_tmps/arrhenius/slurm.sh
