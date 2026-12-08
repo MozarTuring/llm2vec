@@ -17,7 +17,7 @@ export PKQ_INTERACTIVE=
 export MEM_PER_TASK="$((80 * PKQ_GPU_NUM))G"
 export CPUS_PER_TASK=$((8 * PKQ_GPU_NUM))
 export CUDA_VISIBLE_DEVICES=1
-export PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_qrouter_finetune.py --config train_configs/qrouter/MetaLlama3.1-mntp-qrouter-L16_26.json --hard_negatives_file ${PKQ_DATA_DIR}/reranker_parts/"
+export PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_qrouter_bias_finetune.py --config train_configs/qrouter_bias/MetaLlama3.1-mntp-qrouter-bias-L16_26.json --hard_negatives_file ${PKQ_DATA_DIR}/reranker_parts/"
 if [[ -z ${PKQ_MODULES} ]]; then
 export PKQ_MODULES="GPU/Miniforge/26.9.4-1-eb"
 fi
@@ -106,4 +106,4 @@ which pip
 #
 
 pip list > pkq_configs/remote/remote_tmps/arrhenius/packages.txt && exit
-sbatch --signal=B:USR1@120 --time=3-00:00:00 --nodes=1 --output=pkq_configs/logs_20261121_213257/job-%j.out --error=pkq_configs/logs_20261121_213257/job-%j.out  --gres=gpu:1 --cpus-per-task=8 --mem=80G  -A naiss2026-3-658-gpu --partition=gpu pkq_configs/remote/remote_tmps/arrhenius/slurm.sh
+sbatch --signal=B:USR1@120 --time=3-00:00:00 --nodes=1 --output=pkq_configs/logs_20261123_144851/job-%j.out --error=pkq_configs/logs_20261123_144851/job-%j.out  --gres=gpu:1 --cpus-per-task=8 --mem=80G  -A naiss2026-3-658-gpu --partition=gpu pkq_configs/remote/remote_tmps/arrhenius/slurm.sh

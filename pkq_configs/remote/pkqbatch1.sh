@@ -1,20 +1,12 @@
 PKQ_PYTHON="3.10"
-PKQ_SERVER_NAME=berzeliushopper
-PKQ_SERVER_NAME=arrhenius
-PKQ_SERVER_NAME=berzeliusampere
+PKQ_SERVER_NAME=berzeliushopper,1
+# PKQ_SERVER_NAME=arrhenius
+PKQ_SERVER_NAME=berzeliusampere,2
 # PKQ_SERVER_NAME=greatrawr
-PKQ_GPU_NUM=1
 PKQ_NODES_NUM=1
 PKQ_RUN_TIME="3-00:00:00"
 PKQ_SLURM_FILE=slurm.sh
-PKQ_build_flashattn=
-PKQ_NOTEBOOK=
-PKQ_INTERACTIVE=
 
-MEM_PER_TASK="$((80 * PKQ_GPU_NUM))G"
-CPUS_PER_TASK=$((8 * PKQ_GPU_NUM))
-
-CUDA_VISIBLE_DEVICES=1
 
 # PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_mntp.py train_configs/mntp/MetaLlama3.1-msmarco.json"
 
@@ -195,5 +187,7 @@ CUDA_VISIBLE_DEVICES=1
 
 # PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_qrouter_finetune.py --config train_configs/qrouter/MetaLlama3.1-mntp-qrouter-L16_26.json --hard_negatives_file ${PKQ_DATA_DIR}/reranker_parts/"
 
-PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_qrouter_bias_finetune.py --config train_configs/qrouter_bias/MetaLlama3.1-mntp-qrouter-bias-L16_26.json --hard_negatives_file ${PKQ_DATA_DIR}/reranker_parts/"
+# PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_qrouter_bias_finetune.py --config train_configs/qrouter_bias/MetaLlama3.1-mntp-qrouter-bias-L16_26.json --hard_negatives_file ${PKQ_DATA_DIR}/reranker_parts/"
+
+PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_qrouter_sup_finetune.py --config train_configs/qrouter_sup/MetaLlama3.1-mntp-qrouter-sup-L16_26.json --hard_negatives_file ${PKQ_DATA_DIR}/reranker_parts/ --per_device_train_batch_size 32 --gradient_accumulation_steps 4"
 
