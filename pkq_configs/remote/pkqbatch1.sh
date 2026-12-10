@@ -189,5 +189,11 @@ PKQ_SLURM_FILE=slurm.sh
 
 # PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_qrouter_bias_finetune.py --config train_configs/qrouter_bias/MetaLlama3.1-mntp-qrouter-bias-L16_26.json --hard_negatives_file ${PKQ_DATA_DIR}/reranker_parts/"
 
-PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_qrouter_sup_finetune.py --config train_configs/qrouter_sup/MetaLlama3.1-mntp-qrouter-sup-L16_26.json --hard_negatives_file ${PKQ_DATA_DIR}/reranker_parts/ --per_device_train_batch_size 32 --gradient_accumulation_steps 4"
+# PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_qrouter_sup_finetune.py --config train_configs/qrouter_sup/MetaLlama3.1-mntp-qrouter-sup-L16_26.json --hard_negatives_file ${PKQ_DATA_DIR}/reranker_parts/ --per_device_train_batch_size 32 --gradient_accumulation_steps 4"
+
+PKQ_RUN_COMMAND="python experiments/mteb_eval_qrouter.py --trained_checkpoint_path ${PKQ_DATA_DIR}/backup/20261208193502/output/qrouter_sup/Meta-Llama-3.1-8B-msmarco-mntp-L16+26-r10/checkpoint-3929 --task_name SciFact NFCorpus ArguAna SCIDOCS --query_top_k 40 --doc_top_k 400 --output_dir results_routed"
+
+# PKQ_RUN_COMMAND="python experiments/mteb_eval_qrouter_forced.py --trained_checkpoint_path ${PKQ_DATA_DIR}/backup/20261208193502/output/qrouter_sup/Meta-Llama-3.1-8B-msmarco-mntp-L16+26-r10/checkpoint-3929 --force_layer 16 --task_name SciFact NFCorpus ArguAna SCIDOCS --query_top_k 40 --doc_top_k 400"
+#
+# PKQ_RUN_COMMAND="python experiments/mteb_eval_qrouter_forced.py --trained_checkpoint_path ${PKQ_DATA_DIR}/backup/20261208193502/output/qrouter_sup/Meta-Llama-3.1-8B-msmarco-mntp-L16+26-r10/checkpoint-3929 --force_layer 26 --task_name SciFact NFCorpus ArguAna SCIDOCS --query_top_k 40 --doc_top_k 400"
 

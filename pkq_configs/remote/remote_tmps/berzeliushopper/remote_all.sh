@@ -11,13 +11,7 @@ export PKQ_GPU_NUM=1
 export PKQ_NODES_NUM=1
 export PKQ_RUN_TIME="3-00:00:00"
 export PKQ_SLURM_FILE=slurm.sh
-export PKQ_build_flashattn=
-export PKQ_NOTEBOOK=
-export PKQ_INTERACTIVE=
-export MEM_PER_TASK="$((80 * PKQ_GPU_NUM))G"
-export CPUS_PER_TASK=$((8 * PKQ_GPU_NUM))
-export CUDA_VISIBLE_DEVICES=1
-export PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_qrouter_bias_finetune.py --config train_configs/qrouter_bias/MetaLlama3.1-mntp-qrouter-bias-L16_26.json --hard_negatives_file ${PKQ_DATA_DIR}/reranker_parts/"
+export PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_qrouter_sup_finetune.py --config train_configs/qrouter_sup/MetaLlama3.1-mntp-qrouter-sup-L16_26.json --hard_negatives_file ${PKQ_DATA_DIR}/reranker_parts/ --per_device_train_batch_size 32 --gradient_accumulation_steps 4"
 if [[ -z ${PKQ_MODULES} ]]; then
 export PKQ_MODULES="Miniforge3"
 fi
@@ -32,14 +26,16 @@ conda activate ${PKQTMP}
 which python
 python --version
 which pip
-pip install -q huggingface_hub
+pip install huggingface_hub
 if [ -z ${PKQ_CONDAENV} ]; then
-    export PKQ_CONDAENV=${RUN_DIR_HOME}/pkqcondaenv/${RUN_PROJ}
-    export PKQ_WHEELS=${RUN_DIR_HOME}/pkqwheels/${RUN_PROJ}
+    export PKQ_CONDAENV=${RUN_DIR_HOME}/pkqcondaenv/${RUN_PROJ}${PKQ_ARCH}
+    export PKQ_WHEELS=${RUN_DIR_HOME}/pkqwheels/${RUN_PROJ}${PKQ_ARCH}
 fi
 echo "condaenv path ${PKQ_CONDAENV}"
-set -euo pipefail
-
+# /proj (and ~/.cache, a link into it) is NFS, where apptainer pull fails with "stale file handle"; /tmp is too small
+export APPTAINER_TMPDIR=/dev/shm/${USER}_apptainer_tmp
+mkdir -p ${APPTAINER_TMPDIR}
+cd ${PKQ_DATA_DIR}
 # hf download Tevatron/msmarco-passage-corpus --repo-type dataset
 #
 # hf download "meta-llama/Meta-Llama-3.1-8B" --exclude "*.pth"
@@ -73,13 +69,15 @@ set -euo pipefail
 # hf download Qwen/Qwen2.5-72B-Instruct
 hf download Qwen/Qwen2.5-32B-Instruct
 
+rm -rf ${APPTAINER_TMPDIR}; unset APPTAINER_TMPDIR
+cd /proj/berzelius-aiics-real/users/x_jinma/project_remote_pkq/llm2vec_pikaq
 module --force purge
 module load ${PKQ_MODULES}
 
-if [[ ! -d ${PKQ_CONDAENV}${PKQ_ARCH} ]]; then
-    conda create -p ${PKQ_CONDAENV}${PKQ_ARCH} python=${PKQ_PYTHON} pip -y
+if [[ ! -d ${PKQ_CONDAENV} ]]; then
+    conda create -p ${PKQ_CONDAENV} python=${PKQ_PYTHON} pip -y
 fi
-conda activate ${PKQ_CONDAENV}${PKQ_ARCH}
+conda activate ${PKQ_CONDAENV}
 which python
 python --version
 which pip
@@ -104,5 +102,5 @@ which pip
 #
 #
 
-pip list > pkq_configs/remote/remote_tmps/berzeliushopper/packages.txt && exit
-sbatch --signal=B:USR1@120 --time=3-00:00:00 --nodes=1 --output=pkq_configs/logs_20261123_144847/job-%j.out --error=pkq_configs/logs_20261123_144847/job-%j.out  --gpus=1 --cpus-per-task=8 --mem=24G  -A berzelius-2026-243 --partition=berzelius-hopper pkq_configs/remote/remote_tmps/berzeliushopper/slurm.sh
+pip list > /proj/berzelius-aiics-real/users/x_jinma/pkqcondaenv/llm2vec_pikaq/pkq_packages.txt && exit
+sbatch --signal=B:USR1@120 --time=3-00:00:00 --nodes=1 --output=pkq_configs/logs_20261208193502/job-%j.out --error=pkq_configs/logs_20261208193502/job-%j.out  --gpus=1 --cpus-per-task=8 --mem=80G  -A berzelius-2026-243 --partition=berzelius-hopper pkq_configs/remote/remote_tmps/berzeliushopper/slurm.sh

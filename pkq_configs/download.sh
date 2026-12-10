@@ -1,5 +1,3 @@
-set -euo pipefail
-
 # hf download Tevatron/msmarco-passage-corpus --repo-type dataset
 #
 # hf download "meta-llama/Meta-Llama-3.1-8B" --exclude "*.pth"

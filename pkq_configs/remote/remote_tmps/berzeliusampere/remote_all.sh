@@ -7,17 +7,11 @@ export RUN_PROJ=
 cd ${RUN_DIR_HOME}/project_remote_pkq/${RUN_PROJ}
 export PKQ_PYTHON="3.10"
 export PKQ_SERVER_NAME=berzeliusampere
-export PKQ_GPU_NUM=1
+export PKQ_GPU_NUM=2
 export PKQ_NODES_NUM=1
 export PKQ_RUN_TIME="3-00:00:00"
 export PKQ_SLURM_FILE=slurm.sh
-export PKQ_build_flashattn=
-export PKQ_NOTEBOOK=
-export PKQ_INTERACTIVE=
-export MEM_PER_TASK="$((80 * PKQ_GPU_NUM))G"
-export CPUS_PER_TASK=$((8 * PKQ_GPU_NUM))
-export CUDA_VISIBLE_DEVICES=1
-export PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_qrouter_bias_finetune.py --config train_configs/qrouter_bias/MetaLlama3.1-mntp-qrouter-bias-L16_26.json --hard_negatives_file ${PKQ_DATA_DIR}/reranker_parts/"
+export PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_qrouter_sup_finetune.py --config train_configs/qrouter_sup/MetaLlama3.1-mntp-qrouter-sup-L16_26.json --hard_negatives_file ${PKQ_DATA_DIR}/reranker_parts/ --per_device_train_batch_size 32 --gradient_accumulation_steps 4"
 if [[ -z ${PKQ_MODULES} ]]; then
 export PKQ_MODULES="Miniforge3 buildenv-gcccuda/12.4.1-gcc13.3.0"
 fi
@@ -32,14 +26,16 @@ conda activate ${PKQTMP}
 which python
 python --version
 which pip
-pip install -q huggingface_hub
+pip install huggingface_hub
 if [ -z ${PKQ_CONDAENV} ]; then
-    export PKQ_CONDAENV=${RUN_DIR_HOME}/pkqcondaenv/${RUN_PROJ}
-    export PKQ_WHEELS=${RUN_DIR_HOME}/pkqwheels/${RUN_PROJ}
+    export PKQ_CONDAENV=${RUN_DIR_HOME}/pkqcondaenv/${RUN_PROJ}${PKQ_ARCH}
+    export PKQ_WHEELS=${RUN_DIR_HOME}/pkqwheels/${RUN_PROJ}${PKQ_ARCH}
 fi
 echo "condaenv path ${PKQ_CONDAENV}"
-set -euo pipefail
-
+# /proj (and ~/.cache, a link into it) is NFS, where apptainer pull fails with "stale file handle"; /tmp is too small
+export APPTAINER_TMPDIR=/dev/shm/${USER}_apptainer_tmp
+mkdir -p ${APPTAINER_TMPDIR}
+cd ${PKQ_DATA_DIR}
 # hf download Tevatron/msmarco-passage-corpus --repo-type dataset
 #
 # hf download "meta-llama/Meta-Llama-3.1-8B" --exclude "*.pth"
@@ -73,13 +69,15 @@ set -euo pipefail
 # hf download Qwen/Qwen2.5-72B-Instruct
 hf download Qwen/Qwen2.5-32B-Instruct
 
+rm -rf ${APPTAINER_TMPDIR}; unset APPTAINER_TMPDIR
+cd /proj/berzelius-aiics-real/users/x_jinma/project_remote_pkq/llm2vec_pikaq
 module --force purge
 module load ${PKQ_MODULES}
 
-if [[ ! -d ${PKQ_CONDAENV}${PKQ_ARCH} ]]; then
-    conda create -p ${PKQ_CONDAENV}${PKQ_ARCH} python=${PKQ_PYTHON} pip -y
+if [[ ! -d ${PKQ_CONDAENV} ]]; then
+    conda create -p ${PKQ_CONDAENV} python=${PKQ_PYTHON} pip -y
 fi
-conda activate ${PKQ_CONDAENV}${PKQ_ARCH}
+conda activate ${PKQ_CONDAENV}
 which python
 python --version
 which pip
@@ -104,5 +102,27 @@ which pip
 #
 #
 
-pip list > pkq_configs/remote/remote_tmps/berzeliusampere/packages.txt && exit
-sbatch --signal=B:USR1@120 --time=3-00:00:00 --nodes=1 --output=pkq_configs/logs_20261123_144853/job-%j.out --error=pkq_configs/logs_20261123_144853/job-%j.out --nodelist=node[061-064,065,066-093] --gpus=1 --cpus-per-task=8 --mem=24G  -A berzelius-2026-243 --partition=berzelius pkq_configs/remote/remote_tmps/berzeliusampere/slurm.sh
+pip list > /proj/berzelius-aiics-real/users/x_jinma/pkqcondaenv/llm2vec_pikaq/pkq_packages.txt && exit
+# pip install -e .
+# pip install torch --force-reinstall --index-url https://download.pytorch.org/whl/cu128
+# pip install ninja
+# pip install datasets==3.6.0
+# pip install seqeval
+# pip install jupyterlab
+# pip install sentence_transformers
+# pip install sentencepiece
+# pip install protobuf
+#
+# pip install peft==0.12.0
+#
+# pip install mteb
+# pip install ir_datasets
+# pip install -q huggingface_hub
+# pip install ijson
+#
+# pip install --force-reinstall transformers==4.44.2
+#
+#
+
+pip list > /proj/berzelius-aiics-real/users/x_jinma/pkqcondaenv/llm2vec_pikaq/pkq_packages.txt && exit
+sbatch --signal=B:USR1@120 --time=3-00:00:00 --nodes=1 --output=pkq_configs/logs_20261208193504/job-%j.out --error=pkq_configs/logs_20261208193504/job-%j.out  --gpus=2 --cpus-per-task=16 --mem=160G  -A berzelius-2026-243 --partition=berzelius pkq_configs/remote/remote_tmps/berzeliusampere/slurm.sh

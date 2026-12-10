@@ -12,14 +12,16 @@ conda activate ${PKQTMP}
 which python
 python --version
 which pip
-pip install -q huggingface_hub
+pip install huggingface_hub
 if [ -z ${PKQ_CONDAENV} ]; then
-    export PKQ_CONDAENV=${RUN_DIR_HOME}/pkqcondaenv/${RUN_PROJ}
-    export PKQ_WHEELS=${RUN_DIR_HOME}/pkqwheels/${RUN_PROJ}
+    export PKQ_CONDAENV=${RUN_DIR_HOME}/pkqcondaenv/${RUN_PROJ}${PKQ_ARCH}
+    export PKQ_WHEELS=${RUN_DIR_HOME}/pkqwheels/${RUN_PROJ}${PKQ_ARCH}
 fi
 echo "condaenv path ${PKQ_CONDAENV}"
-set -euo pipefail
-
+# /proj (and ~/.cache, a link into it) is NFS, where apptainer pull fails with "stale file handle"; /tmp is too small
+export APPTAINER_TMPDIR=/dev/shm/${USER}_apptainer_tmp
+mkdir -p ${APPTAINER_TMPDIR}
+cd ${PKQ_DATA_DIR}
 # hf download Tevatron/msmarco-passage-corpus --repo-type dataset
 #
 # hf download "meta-llama/Meta-Llama-3.1-8B" --exclude "*.pth"
@@ -53,3 +55,5 @@ set -euo pipefail
 # hf download Qwen/Qwen2.5-72B-Instruct
 hf download Qwen/Qwen2.5-32B-Instruct
 
+rm -rf ${APPTAINER_TMPDIR}; unset APPTAINER_TMPDIR
+cd /proj/berzelius-aiics-real/users/x_jinma/project_remote_pkq/llm2vec_pikaq
