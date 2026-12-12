@@ -11,7 +11,7 @@ export PKQ_GPU_NUM=2
 export PKQ_NODES_NUM=1
 export PKQ_RUN_TIME="3-00:00:00"
 export PKQ_SLURM_FILE=slurm.sh
-export PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_qrouter_sup_finetune.py --config train_configs/qrouter_sup/MetaLlama3.1-mntp-qrouter-sup-L16_26.json --hard_negatives_file ${PKQ_DATA_DIR}/reranker_parts/ --per_device_train_batch_size 32 --gradient_accumulation_steps 4"
+export PKQ_RUN_COMMAND="python experiments/mteb_eval_qrouter_forced.py --trained_checkpoint_path ${PKQ_DATA_DIR}/backup/20261208193502/output/qrouter_sup/Meta-Llama-3.1-8B-msmarco-mntp-L16+26-r10/checkpoint-3929 --force_layer 26 --task_name SciFact NFCorpus ArguAna SCIDOCS --query_top_k 40 --doc_top_k 400"
 if [[ -z ${PKQ_MODULES} ]]; then
 export PKQ_MODULES="Miniforge3 buildenv-gcccuda/12.4.1-gcc13.3.0"
 fi
@@ -103,26 +103,4 @@ which pip
 #
 
 pip list > /proj/berzelius-aiics-real/users/x_jinma/pkqcondaenv/llm2vec_pikaq/pkq_packages.txt && exit
-# pip install -e .
-# pip install torch --force-reinstall --index-url https://download.pytorch.org/whl/cu128
-# pip install ninja
-# pip install datasets==3.6.0
-# pip install seqeval
-# pip install jupyterlab
-# pip install sentence_transformers
-# pip install sentencepiece
-# pip install protobuf
-#
-# pip install peft==0.12.0
-#
-# pip install mteb
-# pip install ir_datasets
-# pip install -q huggingface_hub
-# pip install ijson
-#
-# pip install --force-reinstall transformers==4.44.2
-#
-#
-
-pip list > /proj/berzelius-aiics-real/users/x_jinma/pkqcondaenv/llm2vec_pikaq/pkq_packages.txt && exit
-sbatch --signal=B:USR1@120 --time=3-00:00:00 --nodes=1 --output=pkq_configs/logs_20261208193504/job-%j.out --error=pkq_configs/logs_20261208193504/job-%j.out  --gpus=2 --cpus-per-task=16 --mem=160G  -A berzelius-2026-243 --partition=berzelius pkq_configs/remote/remote_tmps/berzeliusampere/slurm.sh
+sbatch --signal=B:USR1@120 --time=3-00:00:00 --nodes=1 --output=pkq_configs/logs_20261210123134/job-%j.out --error=pkq_configs/logs_20261210123134/job-%j.out  --gpus=2 --cpus-per-task=16 --mem=160G  -A berzelius-2026-243 --partition=berzelius pkq_configs/remote/remote_tmps/berzeliusampere/slurm.sh

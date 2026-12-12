@@ -1,0 +1,51 @@
+digraph qrouter_step1 {
+  rankdir=TB;
+  newrank=true;
+  nodesep=0.3;
+  ranksep=0.35;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#444444", penwidth=0.9];
+  edge [color="#333333", arrowsize=0.7, penwidth=1.0, fontname="Helvetica", fontsize=10];
+
+  q      [label="query q", fillcolor="#eeeeee"];
+  l10    [label="layers 0–10 (LoRA)", fillcolor="#dbe8f6"];
+  l16    [label="layers 11–16 (LoRA)", fillcolor="#dbe8f6"];
+  l26    [label="layers 17–26 (LoRA)", fillcolor="#dbe8f6"];
+
+  pool   [label=<mean-pool h<sup>(10)</sup> + LayerNorm>, fillcolor="#fbe5cc"];
+  router [label=<router: a<sub>q</sub> = W<sub>r</sub>x + b<sub>r</sub>,  g(q) = softmax(a<sub>q</sub>)>, fillcolor="#fbe5cc"];
+  choose [label=<choose layer ℓ*(q)<br/>training: Gumbel sample from g(q)<br/>evaluation: argmax<sub>ℓ</sub> a<sub>q,ℓ</sub>>, fillcolor="#fbe5cc"];
+
+  sae16q [label=<SAE<sub>16</sub>, log(1+ReLU), max-pool<br/>→ v<sub>q</sub><sup>(16)</sup>>, fillcolor="#e3f1df"];
+  sae26q [label=<SAE<sub>26</sub>, log(1+ReLU), max-pool<br/>→ v<sub>q</sub><sup>(26)</sup>>, fillcolor="#e3f1df"];
+
+  docs   [label="documents d:\npositive + 8 hard negatives", fillcolor="#eeeeee"];
+  encd   [label="same LoRA encoder\nand SAEs (layers 0–26)", fillcolor="#dbe8f6"];
+  vd     [label=<v<sub>d</sub><sup>(16)</sup>, v<sub>d</sub><sup>(26)</sup>>, fillcolor="#e3f1df"];
+
+  select [label=<score in the chosen layer only<br/>s<sub>ℓ*</sub>(q,d) = ⟨v<sub>q</sub><sup>(ℓ*)</sup>, v<sub>d</sub><sup>(ℓ*)</sup>⟩>, fillcolor="#efe1f3"];
+  gate   [label=<s̃(q,d) = g<sub>ℓ*</sub>(q) / sg[g<sub>ℓ*</sub>(q)] · s<sub>ℓ*</sub>(q,d)<br/><font point-size="9" color="#c0392b">factor = 1 in value; its gradient reaches the router</font>>, fillcolor="#efe1f3"];
+  rerank [label="reranker scores → t(q)", fillcolor="#eeeeee"];
+  loss   [label=<loss: KL(t(q) ‖ softmax(s̃/τ))<br/>+ FLOPS (chosen layer) + 0.01 load balancing>, fillcolor="#efe1f3"];
+
+  q -> l10 -> l16 -> l26;
+  l10 -> pool -> router -> choose;
+  l16 -> sae16q;
+  l26 -> sae26q;
+  docs -> encd -> vd;
+
+  sae16q -> select;
+  sae26q -> select;
+  vd -> select;
+  choose -> select [label=" ℓ*(q)"];
+  select -> gate;
+  router:e -> gate:e [color="#c0392b", fontcolor="#c0392b", label=<  gate g<sub>ℓ*</sub>(q)>];
+  gate -> loss;
+  rerank -> loss;
+
+  { rank=same; q; docs; }
+  { rank=same; l10; encd; }
+  { rank=same; l16; pool; }
+  { rank=same; l26; router; vd; }
+  { rank=same; sae16q; sae26q; choose; }
+  { rank=same; gate; rerank; }
+}

@@ -11,7 +11,7 @@ export PKQ_GPU_NUM=1
 export PKQ_NODES_NUM=1
 export PKQ_RUN_TIME="3-00:00:00"
 export PKQ_SLURM_FILE=slurm.sh
-export PKQ_RUN_COMMAND="torchrun --nproc_per_node=${PKQ_GPU_NUM} experiments/run_qrouter_sup_finetune.py --config train_configs/qrouter_sup/MetaLlama3.1-mntp-qrouter-sup-L16_26.json --hard_negatives_file ${PKQ_DATA_DIR}/reranker_parts/ --per_device_train_batch_size 32 --gradient_accumulation_steps 4"
+export PKQ_RUN_COMMAND="python experiments/mteb_eval_qrouter_forced.py --trained_checkpoint_path ${PKQ_DATA_DIR}/backup/20261208193502/output/qrouter_sup/Meta-Llama-3.1-8B-msmarco-mntp-L16+26-r10/checkpoint-3929 --force_layer 26 --task_name SciFact NFCorpus ArguAna SCIDOCS --query_top_k 40 --doc_top_k 400"
 if [[ -z ${PKQ_MODULES} ]]; then
 export PKQ_MODULES="Miniforge3"
 fi
@@ -103,4 +103,4 @@ which pip
 #
 
 pip list > /proj/berzelius-aiics-real/users/x_jinma/pkqcondaenv/llm2vec_pikaq/pkq_packages.txt && exit
-sbatch --signal=B:USR1@120 --time=3-00:00:00 --nodes=1 --output=pkq_configs/logs_20261208193502/job-%j.out --error=pkq_configs/logs_20261208193502/job-%j.out  --gpus=1 --cpus-per-task=8 --mem=80G  -A berzelius-2026-243 --partition=berzelius-hopper pkq_configs/remote/remote_tmps/berzeliushopper/slurm.sh
+sbatch --signal=B:USR1@120 --time=3-00:00:00 --nodes=1 --output=pkq_configs/logs_20261210123131/job-%j.out --error=pkq_configs/logs_20261210123131/job-%j.out  --gpus=1 --cpus-per-task=8 --mem=80G  -A berzelius-2026-243 --partition=berzelius-hopper pkq_configs/remote/remote_tmps/berzeliushopper/slurm.sh
